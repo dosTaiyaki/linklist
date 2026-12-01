@@ -1,0 +1,42 @@
+name: Update feeds
+
+# Regenerates note.json / youtube.json / misskey.json from the RSS feeds
+# of Taiyakidos' note, YouTube and Misskey accounts, and commits if
+# anything changed. index.html renders them as the latest-posts sections.
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Daily 00:00 JST (15:00 UTC)
+    - cron: "0 15 * * *"
+
+permissions:
+  contents: write
+
+jobs:
+  update-feeds:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Regenerate feed JSON files
+        run: |
+          python3 scripts/update_note.py
+          python3 scripts/update_youtube.py
+          python3 scripts/update_misskey.py
+
+      - name: Commit if changed
+        run: |
+          if git diff --quiet -- note.json youtube.json misskey.json; then
+            echo "No changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add note.json youtube.json misskey.json
+          git commit -m "chore: update feed articles"
+          git push
