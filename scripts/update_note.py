@@ -86,6 +86,7 @@ def main():
             output_path.read_text(encoding="utf-8") == content:
         print(f"note.json already up to date ({len(articles)} articles)")
         return 0
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(content, encoding="utf-8")
     print(f"note.json updated with {len(articles)} articles")
     return 0
