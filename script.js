@@ -80,11 +80,9 @@ const ACTIVITY_FEEDS = [
   },
 ];
 
-const ACTIVITY_MAX_ITEMS = 6;
-
 /**
- * 全フィードを読み込んで日付の新しい順に混ぜ、「最新の活動」セクションに
- * 最大 ACTIVITY_MAX_ITEMS 件まで表示します。
+ * 全フィードを読み込み、各フィードの最新1件だけを日付の新しい順に並べて
+ * 「最新の活動」セクションに表示します。
  * 1件も取得できない場合はセクションを表示しません。
  */
 async function loadActivity() {
@@ -103,9 +101,9 @@ async function loadActivity() {
   );
   const items = results
     .filter((r) => r.status === "fulfilled")
-    .flatMap((r) => r.value)
-    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
-    .slice(0, ACTIVITY_MAX_ITEMS);
+    .map((r) => r.value[0])
+    .filter(Boolean)
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
   if (!items.length) return;
 
   for (const article of items) {
