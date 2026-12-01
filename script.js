@@ -52,60 +52,95 @@ function applyBirthdayTheme() {
 }
 
 /**
- * フィードデータ（GitHub Actionsが各サービスのRSSから自動生成したJSON）を読み込み、
- * 対応するセクションを表示します。
- * JSONは { articles: [{ title, url, date, dateLabel }] } 形式です。
- * 取得できない・項目が無い場合はセクションを表示しません。
+ * 「最新の活動」タイムライン用のフィード定義。
+ * JSONは GitHub Actions が各サービスのRSSから自動生成します
+ * （{ articles: [{ title, url, date, dateLabel }] } 形式）。
  */
-async function loadFeed(sectionId, listId, jsonPath) {
-  const section = document.getElementById(sectionId);
-  const list = document.getElementById(listId);
-  if (!section || !list) return;
-  try {
-    const res = await fetch(jsonPath, { cache: "no-cache" });
-    if (!res.ok) return;
-    const data = await res.json();
-    const articles = Array.isArray(data.articles) ? data.articles : [];
-    if (!articles.length) return;
-    for (const article of articles) {
-      const item = document.createElement("li");
-      const link = document.createElement("a");
-      link.className = "note-article";
-      link.href = article.url;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      const title = document.createElement("span");
-      title.className = "note-article__title";
-      title.textContent = article.title;
-      const date = document.createElement("time");
-      date.className = "note-article__date";
-      date.dateTime = article.date;
-      date.textContent = article.dateLabel;
-      link.append(title, date);
-      item.appendChild(link);
-      list.appendChild(item);
-    }
-    section.hidden = false;
-  } catch {
-    // JSONが無い・読めない場合はセクションを表示しない
-  }
-}
+const ACTIVITY_FEEDS = [
+  {
+    jsonPath: "./note.json",
+    label: "note",
+    accent: "var(--color-note)",
+    icon:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 493 493" aria-hidden="true"><path d="m139.57,142.06c41.19,0,97.6-2.09,138.1-1.04,54.34,1.39,74.76,25.06,75.45,83.53.69,33.06,0,127.73,0,127.73h-58.79c0-82.83.35-96.5,0-122.6-.69-22.97-7.25-33.92-24.9-36.01-18.69-2.09-71.07-.35-71.07-.35v158.96h-58.79v-210.22Z"/></svg>',
+  },
+  {
+    jsonPath: "./youtube.json",
+    label: "YouTube",
+    accent: "var(--color-youtube)",
+    icon:
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3.01 3.01 0 0 0-2.12-2.13C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.57A3.01 3.01 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3.01 3.01 0 0 0 2.12 2.13C4.5 20.5 12 20.5 12 20.5s7.5 0 9.38-.57a3.01 3.01 0 0 0 2.12-2.13A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.75 15.52V8.48L15.82 12l-6.07 3.52z"/></svg>',
+  },
+  {
+    jsonPath: "./misskey.json",
+    label: "Misskey",
+    accent: "var(--color-misskey)",
+    icon:
+      '<img src="./ico/misskey.png" alt="" width="20" height="20" loading="lazy" decoding="async" />',
+  },
+];
+
+const ACTIVITY_MAX_ITEMS = 6;
 
 /**
- * フィード一覧のクリックを、リンクカードと同じ link_click イベントで計測します。
+ * 全フィードを読み込んで日付の新しい順に混ぜ、「最新の活動」セクションに
+ * 最大 ACTIVITY_MAX_ITEMS 件まで表示します。
+ * 1件も取得できない場合はセクションを表示しません。
  */
-function trackFeedClicks(listId, groupLabel) {
-  const list = document.getElementById(listId);
-  if (!list) return;
-  list.addEventListener("click", (e) => {
-    const link = e.target.closest("a.note-article");
-    if (!link || typeof gtag !== "function") return;
-    gtag("event", "link_click", {
-      link_label: link.querySelector(".note-article__title")?.textContent || "",
-      link_group: groupLabel,
-      link_url: link.href,
-    });
-  });
+async function loadActivity() {
+  const section = document.getElementById("activity");
+  const list = document.getElementById("activity-list");
+  if (!section || !list) return;
+
+  const results = await Promise.allSettled(
+    ACTIVITY_FEEDS.map(async (feed) => {
+      const res = await fetch(feed.jsonPath, { cache: "no-cache" });
+      if (!res.ok) throw new Error(feed.jsonPath);
+      const data = await res.json();
+      const articles = Array.isArray(data.articles) ? data.articles : [];
+      return articles.map((article) => ({ ...article, feed }));
+    })
+  );
+  const items = results
+    .filter((r) => r.status === "fulfilled")
+    .flatMap((r) => r.value)
+    .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0))
+    .slice(0, ACTIVITY_MAX_ITEMS);
+  if (!items.length) return;
+
+  for (const article of items) {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.className = "activity-item";
+    link.href = article.url;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.style.setProperty("--accent", article.feed.accent);
+
+    const icon = document.createElement("span");
+    icon.className = "activity-item__icon";
+    icon.innerHTML = article.feed.icon;
+
+    const texts = document.createElement("span");
+    texts.className = "activity-item__texts";
+    const title = document.createElement("span");
+    title.className = "activity-item__title";
+    title.textContent = article.title;
+    const meta = document.createElement("span");
+    meta.className = "activity-item__meta";
+    const service = document.createElement("span");
+    service.textContent = article.feed.label;
+    const date = document.createElement("time");
+    date.dateTime = article.date;
+    date.textContent = article.dateLabel;
+    meta.append(service, " ・ ", date);
+    texts.append(title, meta);
+
+    link.append(icon, texts);
+    item.appendChild(link);
+    list.appendChild(item);
+  }
+  section.hidden = false;
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -121,12 +156,20 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   }
-  trackFeedClicks("note-articles-list", "最新のnote記事");
-  trackFeedClicks("youtube-articles-list", "最新のYouTube動画");
-  trackFeedClicks("misskey-notes-list", "最近のMisskey");
-  loadFeed("note-articles", "note-articles-list", "./note.json");
-  loadFeed("youtube-articles", "youtube-articles-list", "./youtube.json");
-  loadFeed("misskey-notes", "misskey-notes-list", "./misskey.json");
+  const activityList = document.getElementById("activity-list");
+  if (activityList) {
+    activityList.addEventListener("click", (e) => {
+      const link = e.target.closest("a.activity-item");
+      if (!link || typeof gtag !== "function") return;
+      gtag("event", "link_click", {
+        link_label:
+          link.querySelector(".activity-item__title")?.textContent || "",
+        link_group: "最新の活動",
+        link_url: link.href,
+      });
+    });
+  }
+  loadActivity();
   applyBirthdayTheme();
   applySeasonalAvatar();
 
