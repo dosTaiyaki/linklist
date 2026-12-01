@@ -463,9 +463,9 @@
 
 
 
-/* ── Note articles（note RSSから自動生成） ─────── */
+/* ── Activity timeline（各サービスのRSSから自動生成） ─── */
 @layer components {
-  .note-articles__list {
+  .activity__list {
     list-style: none;
     display: flex;
     flex-direction: column;
@@ -473,27 +473,54 @@
     margin-top: 10px;
   }
 
-  .note-article {
+  .activity-item {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 14px;
+    align-items: center;
+    gap: 12px;
     padding: 13px 18px;
     border-radius: var(--radius-card);
     border: 1px solid var(--border);
+    border-left: 3px solid var(--accent, var(--border));
     background: var(--surface);
     box-shadow: var(--shadow);
     color: var(--text-primary);
     text-decoration: none;
   }
 
-  .note-article__title {
+  .activity-item__icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent, var(--text-secondary));
+  }
+
+  .activity-item__icon svg {
+    width: 20px;
+    height: 20px;
+    fill: currentColor;
+  }
+
+  .activity-item__icon img {
+    width: 20px;
+    height: 20px;
+  }
+
+  .activity-item__texts {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .activity-item__title {
     font-weight: 600;
   }
 
-  .note-article__date {
+  .activity-item__meta {
     color: var(--text-secondary);
     font-size: 0.82rem;
-    white-space: nowrap;
   }
 }
