@@ -94,6 +94,7 @@ def main():
             output_path.read_text(encoding="utf-8") == content:
         print(f"youtube.json already up to date ({len(videos)} videos)")
         return 0
+    output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(content, encoding="utf-8")
     print(f"youtube.json updated with {len(videos)} videos")
     return 0
