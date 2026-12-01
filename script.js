@@ -52,16 +52,17 @@ function applyBirthdayTheme() {
 }
 
 /**
- * note記事データ（note.json、GitHub ActionsがnoteのRSSから自動生成）を読み込み、
- * 「最新のnote記事」セクションを表示します。
- * 取得できない・記事が無い場合はセクションを表示しません。
+ * フィードデータ（GitHub Actionsが各サービスのRSSから自動生成したJSON）を読み込み、
+ * 対応するセクションを表示します。
+ * JSONは { articles: [{ title, url, date, dateLabel }] } 形式です。
+ * 取得できない・項目が無い場合はセクションを表示しません。
  */
-async function loadNoteArticles() {
-  const section = document.getElementById("note-articles");
-  const list = document.getElementById("note-articles-list");
+async function loadFeed(sectionId, listId, jsonPath) {
+  const section = document.getElementById(sectionId);
+  const list = document.getElementById(listId);
   if (!section || !list) return;
   try {
-    const res = await fetch("./note.json", { cache: "no-cache" });
+    const res = await fetch(jsonPath, { cache: "no-cache" });
     if (!res.ok) return;
     const data = await res.json();
     const articles = Array.isArray(data.articles) ? data.articles : [];
@@ -86,8 +87,25 @@ async function loadNoteArticles() {
     }
     section.hidden = false;
   } catch {
-    // note.json が無い・読めない場合はセクションを表示しない
+    // JSONが無い・読めない場合はセクションを表示しない
   }
+}
+
+/**
+ * フィード一覧のクリックを、リンクカードと同じ link_click イベントで計測します。
+ */
+function trackFeedClicks(listId, groupLabel) {
+  const list = document.getElementById(listId);
+  if (!list) return;
+  list.addEventListener("click", (e) => {
+    const link = e.target.closest("a.note-article");
+    if (!link || typeof gtag !== "function") return;
+    gtag("event", "link_click", {
+      link_label: link.querySelector(".note-article__title")?.textContent || "",
+      link_group: groupLabel,
+      link_url: link.href,
+    });
+  });
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -103,20 +121,12 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   }
-  const noteList = document.getElementById("note-articles-list");
-  if (noteList) {
-    noteList.addEventListener("click", (e) => {
-      const link = e.target.closest("a.note-article");
-      if (!link || typeof gtag !== "function") return;
-      gtag("event", "link_click", {
-        link_label:
-          link.querySelector(".note-article__title")?.textContent || "",
-        link_group: "最新のnote記事",
-        link_url: link.href,
-      });
-    });
-  }
-  loadNoteArticles();
+  trackFeedClicks("note-articles-list", "最新のnote記事");
+  trackFeedClicks("youtube-articles-list", "最新のYouTube動画");
+  trackFeedClicks("misskey-notes-list", "最近のMisskey");
+  loadFeed("note-articles", "note-articles-list", "./note.json");
+  loadFeed("youtube-articles", "youtube-articles-list", "./youtube.json");
+  loadFeed("misskey-notes", "misskey-notes-list", "./misskey.json");
   applyBirthdayTheme();
   applySeasonalAvatar();
 
