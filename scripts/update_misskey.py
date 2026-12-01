@@ -86,7 +86,7 @@ def main():
     if args.output:
         output_path = Path(args.output)
     else:
-        output_path = Path(__file__).resolve().parent.parent / "misskey.json"
+        output_path = Path(__file__).resolve().parent.parent / "data" / "misskey.json"
 
     if args.feed:
         feed_xml = Path(args.feed).read_bytes()
