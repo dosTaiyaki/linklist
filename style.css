@@ -462,3 +462,38 @@
 
 
 
+
+/* ── Note articles（note RSSから自動生成） ─────── */
+@layer components {
+  .note-articles__list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .note-article {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    padding: 13px 18px;
+    border-radius: var(--radius-card);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    color: var(--text-primary);
+    text-decoration: none;
+  }
+
+  .note-article__title {
+    font-weight: 600;
+  }
+
+  .note-article__date {
+    color: var(--text-secondary);
+    font-size: 0.82rem;
+    white-space: nowrap;
+  }
+}
