@@ -51,6 +51,45 @@ function applyBirthdayTheme() {
   }
 }
 
+/**
+ * note記事データ（note.json、GitHub ActionsがnoteのRSSから自動生成）を読み込み、
+ * 「最新のnote記事」セクションを表示します。
+ * 取得できない・記事が無い場合はセクションを表示しません。
+ */
+async function loadNoteArticles() {
+  const section = document.getElementById("note-articles");
+  const list = document.getElementById("note-articles-list");
+  if (!section || !list) return;
+  try {
+    const res = await fetch("./note.json", { cache: "no-cache" });
+    if (!res.ok) return;
+    const data = await res.json();
+    const articles = Array.isArray(data.articles) ? data.articles : [];
+    if (!articles.length) return;
+    for (const article of articles) {
+      const item = document.createElement("li");
+      const link = document.createElement("a");
+      link.className = "note-article";
+      link.href = article.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      const title = document.createElement("span");
+      title.className = "note-article__title";
+      title.textContent = article.title;
+      const date = document.createElement("time");
+      date.className = "note-article__date";
+      date.dateTime = article.date;
+      date.textContent = article.dateLabel;
+      link.append(title, date);
+      item.appendChild(link);
+      list.appendChild(item);
+    }
+    section.hidden = false;
+  } catch {
+    // note.json が無い・読めない場合はセクションを表示しない
+  }
+}
+
 document.addEventListener("DOMContentLoaded", () => {
   const linksNav = document.getElementById("links");
   if (linksNav) {
@@ -64,6 +103,20 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   }
+  const noteList = document.getElementById("note-articles-list");
+  if (noteList) {
+    noteList.addEventListener("click", (e) => {
+      const link = e.target.closest("a.note-article");
+      if (!link || typeof gtag !== "function") return;
+      gtag("event", "link_click", {
+        link_label:
+          link.querySelector(".note-article__title")?.textContent || "",
+        link_group: "最新のnote記事",
+        link_url: link.href,
+      });
+    });
+  }
+  loadNoteArticles();
   applyBirthdayTheme();
   applySeasonalAvatar();
 
