@@ -25,15 +25,34 @@
 
   <link rel="icon" type="image/jpeg" href="./assets/images/avatar_200.jpg" />
 
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-HM9CKPBG0X"></script>
   <script>
     window.dataLayer = window.dataLayer || [];
     function gtag() { dataLayer.push(arguments); }
     gtag('js', new Date());
     gtag('config', 'G-HM9CKPBG0X');
+    // gtag.js 本体は初期表示を妨げないよう遅延読み込みする（イベントは dataLayer に溜まって後から送信される）
+    (function () {
+      var loaded = false;
+      function loadGtag() {
+        if (loaded) return;
+        loaded = true;
+        var s = document.createElement('script');
+        s.async = true;
+        s.src = 'https://www.googletagmanager.com/gtag/js?id=G-HM9CKPBG0X';
+        document.head.appendChild(s);
+      }
+      window.addEventListener('load', function () {
+        if ('requestIdleCallback' in window) requestIdleCallback(loadGtag, { timeout: 2000 });
+        else setTimeout(loadGtag, 1000);
+      });
+      ['pointerdown', 'keydown', 'touchstart'].forEach(function (ev) {
+        window.addEventListener(ev, loadGtag, { once: true, passive: true });
+      });
+    })();
   </script>
 
-  <link rel="stylesheet" href="./style.css" />
+  <link rel="preload" href="./style.css" as="style" onload="this.onload=null;this.rel='stylesheet'" />
+  <noscript><link rel="stylesheet" href="./style.css" /></noscript>
 
   <script type="application/ld+json">
     {
@@ -60,7 +79,10 @@
 
 <body>
   <header class="site-header">
-    <img class="site-header__img" src="./assets/images/header.jpg" alt="Taiyakidos ヘッダー画像" width="1600" height="533" fetchpriority="high" />
+    <picture>
+      <source type="image/webp" srcset="./assets/images/header-800.webp 800w, ./assets/images/header-1200.webp 1200w, ./assets/images/header-1600.webp 1600w" sizes="(max-width: 520px) 100vw, 520px" />
+      <img class="site-header__img" src="./assets/images/header.jpg" alt="Taiyakidos ヘッダー画像" width="1600" height="533" fetchpriority="high" />
+    </picture>
   </header>
 
   <main class="container" id="main">
