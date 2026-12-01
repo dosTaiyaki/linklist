@@ -164,6 +164,10 @@
   .site-header {
     margin-bottom: 24px;
 
+    & picture {
+      display: block;
+    }
+
     & .site-header__img {
       width: 100%;
       height: auto;
