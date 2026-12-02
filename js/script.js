@@ -111,7 +111,6 @@ async function loadActivity() {
     const link = document.createElement("a");
     link.className = "activity-item";
     link.href = article.url;
-    link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.style.setProperty("--accent", article.feed.accent);
 
