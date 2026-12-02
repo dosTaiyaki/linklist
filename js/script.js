@@ -30,7 +30,11 @@ function applySeasonalAvatar() {
   if (month === 11 && (day === 24 || day === 25)) {
     const avatar = document.querySelector(".profile__avatar");
     if (avatar) {
-      const source = avatar.closest("picture")?.querySelector("source");
+      const picture = avatar.parentElement;
+      const source =
+        picture && picture.tagName === "PICTURE"
+          ? picture.querySelector("source")
+          : null;
       if (source) {
         source.srcset = "./assets/images/avatar_christmas.webp";
       }
@@ -164,7 +168,10 @@ document.addEventListener("DOMContentLoaded", () => {
       if (!link || typeof gtag !== "function") return;
       gtag("event", "link_click", {
         link_label:
-          link.querySelector(".activity-item__title")?.textContent || "",
+          (function () {
+            const el = link.querySelector(".activity-item__title");
+            return el ? el.textContent : "";
+          })() || "",
         link_group: "最新の活動",
         link_url: link.href,
       });
