@@ -6,20 +6,28 @@
  * 基準は日本時間（Asia/Tokyo）。URLに ?date=MM-DD がある場合は表示確認用にその日付を使います。
  */
 function getTodayMonthDay() {
-  const override = new URLSearchParams(location.search).get("date");
+  const override =
+    typeof URLSearchParams !== "undefined"
+      ? new URLSearchParams(location.search).get("date")
+      : null;
   if (override && /^\d{1,2}-\d{1,2}$/.test(override)) {
     const [month, day] = override.split("-").map(Number);
     if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
       return { month: month - 1, day };
     }
   }
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Tokyo",
-    month: "numeric",
-    day: "numeric",
-  }).formatToParts(new Date());
-  const value = (type) => Number(parts.find((p) => p.type === type).value);
-  return { month: value("month") - 1, day: value("day") };
+  try {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "Asia/Tokyo",
+      month: "numeric",
+      day: "numeric",
+    }).formatToParts(new Date());
+    const value = (type) => Number(parts.find((p) => p.type === type).value);
+    return { month: value("month") - 1, day: value("day") };
+  } catch (e) {
+    const now = new Date();
+    return { month: now.getMonth(), day: now.getDate() };
+  }
 }
 
 /**
@@ -169,9 +177,19 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
   }
-  loadActivity();
-  applyBirthdayTheme();
-  applySeasonalAvatar();
+  // 機能ごとに独立して実行し、未対応の機能があっても他に影響しないようにする
+  const safeRun = (fn) => {
+    try {
+      fn();
+    } catch (e) {
+      /* 未対応ブラウザではその機能だけが無効になる */
+    }
+  };
+  if (typeof fetch === "function") {
+    safeRun(loadActivity);
+  }
+  safeRun(applyBirthdayTheme);
+  safeRun(applySeasonalAvatar);
 
   const yearElem = document.getElementById("year");
   if (yearElem) {
