@@ -80,7 +80,7 @@ const ACTIVITY_FEEDS = [
     label: "Misskey",
     accent: "var(--color-misskey)",
     icon:
-      '<img src="./assets/icons/misskey.png" alt="" width="20" height="20" loading="lazy" decoding="async" />',
+      '<img src="./assets/icons/misskey.webp" alt="" width="20" height="20" loading="lazy" decoding="async" />',
   },
 ];
 
