@@ -68,6 +68,7 @@ const ACTIVITY_FEEDS = [
   {
     jsonPath: "./data/note.json",
     label: "note",
+    allowedHosts: ["note.com"],
     accent: "var(--color-note)",
     icon:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 493 493" aria-hidden="true"><path d="m139.57,142.06c41.19,0,97.6-2.09,138.1-1.04,54.34,1.39,74.76,25.06,75.45,83.53.69,33.06,0,127.73,0,127.73h-58.79c0-82.83.35-96.5,0-122.6-.69-22.97-7.25-33.92-24.9-36.01-18.69-2.09-71.07-.35-71.07-.35v158.96h-58.79v-210.22Z"/></svg>',
@@ -75,6 +76,7 @@ const ACTIVITY_FEEDS = [
   {
     jsonPath: "./data/youtube.json",
     label: "YouTube",
+    allowedHosts: ["www.youtube.com", "youtube.com"],
     accent: "var(--color-youtube)",
     icon:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3.01 3.01 0 0 0-2.12-2.13C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.57A3.01 3.01 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3.01 3.01 0 0 0 2.12 2.13C4.5 20.5 12 20.5 12 20.5s7.5 0 9.38-.57a3.01 3.01 0 0 0 2.12-2.13A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.75 15.52V8.48L15.82 12l-6.07 3.52z"/></svg>',
@@ -82,6 +84,7 @@ const ACTIVITY_FEEDS = [
   {
     jsonPath: "./data/misskey.json",
     label: "Misskey",
+    allowedHosts: ["misskey.io"],
     accent: "var(--color-misskey)",
     icon:
       '<picture><source srcset="./assets/icons/misskey.webp" type="image/webp" /><img src="./assets/icons/misskey.png" alt="" width="20" height="20" loading="lazy" decoding="async" /></picture>',
@@ -104,7 +107,16 @@ async function loadActivity() {
       if (!res.ok) throw new Error(feed.jsonPath);
       const data = await res.json();
       const articles = Array.isArray(data.articles) ? data.articles : [];
-      return articles.map((article) => ({ ...article, feed }));
+      return articles
+        .filter((article) => {
+          try {
+            const url = new URL(article.url);
+            return url.protocol === "https:" && feed.allowedHosts.includes(url.hostname);
+          } catch {
+            return false;
+          }
+        })
+        .map((article) => ({ ...article, feed }));
     })
   );
   const items = results
