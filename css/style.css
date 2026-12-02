@@ -66,24 +66,34 @@
     }
   }
 
-  :root {
-    color-scheme: light dark;
+  :root {    color-scheme: light dark;
 
     /* Brand colors — official brand guideline specifications */
     --color-youtube: #ff0000;
-    --color-x: light-dark(#101010, #ffffff);
     --color-instagram: #e1306c;
-    --color-threads: light-dark(#0f0f0f, #ffffff);
     --color-misskey: #86b300;
-    --color-note: light-dark(#111111, #ffffff);
     --color-discord: #5865f2;
-    --color-github: light-dark(#181717, #ffffff);
     --color-mail: #f08a3e;
 
     /* Layout */
     --max-width: 520px;
     --radius-card: 18px;
     --radius-avatar: 50%;
+    --shadow: 0 8px 24px var(--shadow-color);
+    --shadow-hover: 0 14px 34px var(--shadow-color-hover);
+
+    /* Typography */
+    --font-sans: "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
+    --font-display: var(--font-sans);
+  }
+
+  /* light-dark() values — applied only where supported, so the plain
+     fallbacks above stay in effect on older browsers */
+  @supports (color: light-dark(#000, #fff)) {
+    :root {    --color-x: light-dark(#101010, #ffffff);
+    --color-threads: light-dark(#0f0f0f, #ffffff);
+    --color-note: light-dark(#111111, #ffffff);
+    --color-github: light-dark(#181717, #ffffff);
 
     /* Surfaces — light-dark() eliminates @media block */
     --bg: light-dark(#f0f4f8, #111822);
@@ -103,8 +113,6 @@
       oklch(0.35 0.08 240 / 0.18),
       oklch(0 0 0 / 0.55)
     );
-    --shadow: 0 8px 24px var(--shadow-color);
-    --shadow-hover: 0 14px 34px var(--shadow-color-hover);
 
     /* Icon plate */
     --icon-plate: light-dark(#f7fafc, #222d3d);
@@ -113,10 +121,7 @@
       oklch(0 0 0 / 0.08),
       oklch(0 0 0 / 0.35)
     );
-
-    /* Typography */
-    --font-sans: "Hiragino Sans", "Yu Gothic", "Meiryo", system-ui, sans-serif;
-    --font-display: var(--font-sans);
+    }
   }
 }
 
@@ -526,5 +531,183 @@
   .activity-item__meta {
     color: var(--text-secondary);
     font-size: 0.82rem;
+  }
+}
+
+/* ── Flat fallbacks for browsers without CSS nesting ──
+   The component rules above use nesting; browsers that do not support it
+   drop those rules entirely. The rules below repeat the structural parts
+   in flat form with identical values, so modern browsers are unaffected
+   and older browsers keep the layout. */
+@layer components {
+  .site-header picture {
+    display: block;
+  }
+
+  .site-header .site-header__img {
+    width: 100%;
+    height: auto;
+    border-radius: calc(var(--radius-card) + 4px);
+    display: block;
+    box-shadow: var(--shadow);
+  }
+
+  .profile .profile__avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: var(--radius-avatar);
+    object-fit: cover;
+    border: 3px solid color-mix(in oklch, var(--border) 80%, white 20%);
+    box-shadow: 0 8px 22px oklch(0.2 0.04 240 / 0.22);
+    transition:
+      opacity 0.5s ease,
+      transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  @media (min-width: 600px) {
+    .profile .profile__avatar {
+      width: 112px;
+      height: 112px;
+    }
+  }
+
+  .profile .profile__name {
+    font-family: var(--font-display);
+    font-size: 1.7rem;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 600px) {
+    .profile .profile__name {
+      font-size: 1.95rem;
+    }
+  }
+
+  .profile .profile__bio {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    max-width: 340px;
+    text-wrap: balance;
+  }
+
+  .links__heading::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  .link-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-left: 5px solid color-mix(in oklch, var(--accent, oklch(0.55 0 0)) 70%, white 30%);
+    background: linear-gradient(
+      130deg,
+      color-mix(in oklch, var(--accent, oklch(0.6 0 0)) 14%, transparent),
+      transparent 62%
+    );
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+
+  .link-card:hover,
+  .link-card:focus-visible {
+    transform: translateY(-3px) scale(1.01);
+    background-color: var(--surface-hover);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .link-card:hover::before,
+  .link-card:focus-visible::before {
+    opacity: 1;
+  }
+
+  .link-card:active {
+    transform: translateY(0) scale(0.99);
+  }
+
+  .link-card .link-card__icon,
+  .link-card .link-card__arrow {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .link-card .link-card__icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--icon-plate);
+    border: 1px solid var(--icon-plate-border);
+    box-shadow: var(--icon-plate-shadow);
+    color: var(--accent, var(--text-primary));
+    transition: transform 0.2s ease;
+  }
+
+  .link-card .link-card__icon svg,
+  .link-card .link-card__icon img {
+    width: 20px;
+    height: 20px;
+    display: block;
+  }
+
+  .link-card .link-card__icon svg {
+    fill: currentColor;
+  }
+
+  .link-card:hover .link-card__icon {
+    transform: scale(1.1);
+  }
+
+  .link-card[href*="note.com"] .link-card__icon svg {
+    transform: scale(1.35);
+  }
+
+  .link-card .link-card__label {
+    flex: 1;
+    font-weight: 700;
+    font-size: 0.96rem;
+  }
+
+  .link-card .link-card__texts {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .link-card .link-card__sub {
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+  }
+
+  .link-card .link-card__arrow {
+    width: 20px;
+    height: 20px;
+    color: var(--text-secondary);
+    opacity: 0.7;
+    transition:
+      opacity 0.2s ease,
+      transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .link-card .link-card__arrow svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .link-card:hover .link-card__arrow {
+    opacity: 1;
+    transform: translateX(3px);
   }
 }
