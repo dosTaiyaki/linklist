@@ -30,6 +30,10 @@ function applySeasonalAvatar() {
   if (month === 11 && (day === 24 || day === 25)) {
     const avatar = document.querySelector(".profile__avatar");
     if (avatar) {
+      const source = avatar.closest("picture")?.querySelector("source");
+      if (source) {
+        source.srcset = "./assets/images/avatar_christmas.webp";
+      }
       avatar.src = "./assets/images/avatar_christmas.jpg";
       avatar.alt = "Taiyakidos のクリスマスプロフィール画像";
     }
