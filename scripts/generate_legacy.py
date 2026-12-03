@@ -88,13 +88,19 @@ def main():
     misskey_icon = '<img src="%s" alt="" width="20" height="20">' % img_uris["misskey"]
 
     def icon_for(inner):
-        span = re.search(
+        span_match = re.search(
             r'<span class="link-card__icon">(.*?)</span><span class="link-card__(?:label|texts)">',
             inner,
             re.S,
-        ).group(1)
+        )
+        if span_match is None:
+            raise ValueError("カードのアイコン部分が見つかりません（index.html の構造が想定と違います）")
+        span = span_match.group(1)
         if "<svg" in span:
-            return sized_svg(re.search(r"<svg.*?</svg>", span, re.S).group(0))
+            svg_match = re.search(r"<svg.*?</svg>", span, re.S)
+            if svg_match is None:
+                raise ValueError("カードのSVGアイコンが見つかりません（index.html の構造が想定と違います）")
+            return sized_svg(svg_match.group(0))
         if "Threads" in span:
             return threads_icon
         return misskey_icon
@@ -113,8 +119,15 @@ def main():
             item,
             re.S,
         )
+        if anchor is None:
+            raise ValueError("リンクカードを解釈できません（index.html の構造が想定と違います）: " + item[:80])
+        if not groups:
+            raise ValueError("見出しより前にリンクカードがあります（index.html の構造が想定と違います）")
         href, color_name, inner = anchor.group(1), anchor.group(2), anchor.group(3)
-        label = text_of(re.search(r'class="link-card__label">(.*?)</span>', inner, re.S).group(1))
+        label_match = re.search(r'class="link-card__label">(.*?)</span>', inner, re.S)
+        if label_match is None:
+            raise ValueError("カードのラベルが見つかりません（index.html の構造が想定と違います）")
+        label = text_of(label_match.group(1))
         sub_match = re.search(r'class="link-card__sub">(.*?)</span>', inner, re.S)
         icon = icon_for(inner)
         card_icons[label] = icon
@@ -165,6 +178,14 @@ def main():
                 html.escape(article["title"]),
                 html.escape(article.get("dateLabel", article.get("date", ""))),
             )
+        )
+
+    parsed_cards = sum(len(cards) for _, cards in groups)
+    expected_cards = nav.count('class="link-card"')
+    if parsed_cards != expected_cards:
+        raise ValueError(
+            "解釈できたカード数（%d）が index.html のカード数（%d）と一致しません"
+            % (parsed_cards, expected_cards)
         )
 
     sections = []
