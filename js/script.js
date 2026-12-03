@@ -183,15 +183,6 @@ async function loadActivity() {
   section.hidden = false;
 }
 
-/**
- * Service Workerを登録し、オフラインでもページを開けるようにします（対応ブラウザのみ）。
- */
-function registerServiceWorker() {
-  if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
-  }
-}
-
 document.addEventListener("DOMContentLoaded", () => {
   const linksNav = document.getElementById("links");
   if (linksNav) {
@@ -234,7 +225,6 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   safeRun(applyBirthdayTheme);
   safeRun(applySeasonalAvatar);
-  safeRun(registerServiceWorker);
 
   const yearElem = document.getElementById("year");
   if (yearElem) {
