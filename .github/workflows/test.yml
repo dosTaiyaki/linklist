@@ -1,0 +1,39 @@
+name: Test
+
+# push のたびにサイトの簡易テストを回す。
+# - JavaScript / Python の構文チェック
+# - フィードJSON・HTML・CSS・参照ファイルの整合性チェック（scripts/check_site.py）
+# - legacy.html が生成スクリプトの出力と一致しているか（古いままになっていないか）
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Check JavaScript syntax
+        run: node --check js/script.js
+
+      - name: Check Python syntax
+        run: python3 -m compileall -q scripts
+
+      - name: Run site checks
+        run: python3 scripts/check_site.py
+
+      - name: Check legacy.html is up to date
+        run: |
+          python3 scripts/generate_legacy.py
+          git diff --exit-code -- legacy.html
