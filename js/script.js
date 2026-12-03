@@ -12,7 +12,8 @@ function getTodayMonthDay() {
       : null;
   if (override && /^\d{1,2}-\d{1,2}$/.test(override)) {
     const [month, day] = override.split("-").map(Number);
-    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+    const daysInMonth = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+    if (month >= 1 && month <= 12 && day >= 1 && day <= daysInMonth[month - 1]) {
       return { month: month - 1, day };
     }
   }
@@ -228,6 +229,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const yearElem = document.getElementById("year");
   if (yearElem) {
-    yearElem.textContent = String(new Date().getFullYear());
+    // 年表示も日本時間にそろえる（訪問者の現地時間だと元旦前後にズレるため）
+    try {
+      yearElem.textContent = new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Tokyo",
+        year: "numeric",
+      }).format(new Date());
+    } catch (e) {
+      yearElem.textContent = String(new Date().getFullYear());
+    }
   }
 });
