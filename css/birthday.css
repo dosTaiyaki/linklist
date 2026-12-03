@@ -10,19 +10,33 @@
 @layer tokens {
   :root {
     --brand-red: #b23134;
+    /* Fallbacks for browsers without light-dark() (plain colors first;
+       the light-dark() declarations below win where supported) */
     --bg: #174d75;
     --bg-accent: #1d5a86;
-    --bg: light-dark(#174d75, #0c2b44);
-    --bg-accent: light-dark(#1d5a86, #123653);
-    --surface: light-dark(#ffffff1f, #ffffff17);
-    --surface-hover: light-dark(#ffffff30, #ffffff26);
+    --surface: #ffffff1f;
+    --surface-hover: #ffffff30;
     --text-primary: #f4f8fb;
     --text-secondary: #b9cbdc;
-    --border: light-dark(#ffffff3d, #ffffff2e);
+    --border: #ffffff3d;
 
     /* Icon plate */
-    --icon-plate: light-dark(#ffffff, #152a40);
-    --icon-plate-border: light-dark(#ffffff59, #ffffff40);
+    --icon-plate: #ffffff;
+    --icon-plate-border: #ffffff59;
+  }
+
+  /* light-dark() values — applied only where supported, so the plain
+     fallbacks above stay in effect on older browsers */
+  @supports (color: light-dark(#000, #fff)) {
+    :root {
+      --bg: light-dark(#174d75, #0c2b44);
+      --bg-accent: light-dark(#1d5a86, #123653);
+      --surface: light-dark(#ffffff1f, #ffffff17);
+      --surface-hover: light-dark(#ffffff30, #ffffff26);
+      --border: light-dark(#ffffff3d, #ffffff2e);
+      --icon-plate: light-dark(#ffffff, #152a40);
+      --icon-plate-border: light-dark(#ffffff59, #ffffff40);
+    }
   }
 }
 
