@@ -116,3 +116,50 @@
     transform: translateY(26px) scale(0.97);
   }
 }
+
+/* ── Flat fallbacks for browsers without CSS nesting ──
+   style.css と同じく、ネストで書いたルールの構造部分をフラットに併記する */
+@layer base {
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    left: 0;
+    right: 0;
+    height: 12px;
+    background: var(--brand-red);
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  body::before { top: 0; }
+  body::after { bottom: 0; }
+}
+
+@layer components {
+  .profile .profile__avatar {
+    border: 3px solid var(--brand-red);
+  }
+
+  .profile .profile__name {
+    color: #ffffff;
+    padding-bottom: 10px;
+    border-bottom: 3px solid var(--brand-red);
+  }
+
+  .link-card::before {
+    opacity: 0.55;
+  }
+
+  .link-card:hover,
+  .link-card:focus-visible {
+    transform: translateY(-5px) scale(1.025);
+    box-shadow:
+      var(--shadow-hover),
+      0 16px 44px -6px color-mix(in oklch, var(--accent, oklch(0.6 0 0)) 65%, transparent);
+  }
+
+  .link-card .link-card__icon {
+    background: color-mix(in oklch, var(--accent, var(--icon-plate)) 16%, var(--icon-plate));
+  }
+}
