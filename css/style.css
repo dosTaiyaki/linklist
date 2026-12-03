@@ -444,15 +444,6 @@
     outline: 2px solid color-mix(in oklch, var(--accent, oklch(0.55 0.23 264)) 80%, white 20%);
     outline-offset: 3px;
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
 }
 /* 誕生日テーマの上書きは birthday.css に分離しています。 */
 
