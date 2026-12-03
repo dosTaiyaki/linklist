@@ -3,6 +3,10 @@ name: Update feeds
 # Regenerates data/note.json / data/youtube.json / data/misskey.json from the RSS feeds
 # of Taiyakidos' note, YouTube and Misskey accounts, and commits if
 # anything changed. index.html renders them as the latest-posts sections.
+#
+# Each feed is regenerated in its own step with continue-on-error, so one
+# service being down does not block the others. Successful updates are
+# committed anyway; if any feed failed, the run is marked failed at the end.
 
 on:
   workflow_dispatch:
@@ -21,14 +25,23 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Regenerate feed JSON files
-        run: |
-          python3 scripts/update_note.py
-          python3 scripts/update_youtube.py
-          python3 scripts/update_misskey.py
+      - name: Regenerate note.json
+        id: note
+        continue-on-error: true
+        run: python3 scripts/update_note.py
+      - name: Regenerate youtube.json
+        id: youtube
+        continue-on-error: true
+        run: python3 scripts/update_youtube.py
+      - name: Regenerate misskey.json
+        id: misskey
+        continue-on-error: true
+        run: python3 scripts/update_misskey.py
       - name: Regenerate legacy.html
+        if: always()
         run: python3 scripts/generate_legacy.py
       - name: Commit if changed
+        if: always()
         run: |
           if git diff --quiet -- data/note.json data/youtube.json data/misskey.json legacy.html; then
             echo "No changes"
@@ -39,3 +52,8 @@ jobs:
           git add data/note.json data/youtube.json data/misskey.json legacy.html
           git commit -m "chore: update feed articles"
           git push
+      - name: Fail if any feed failed
+        if: always() && (steps.note.outcome == 'failure' || steps.youtube.outcome == 'failure' || steps.misskey.outcome == 'failure')
+        run: |
+          echo "Feed update failures: note=${{ steps.note.outcome }}, youtube=${{ steps.youtube.outcome }}, misskey=${{ steps.misskey.outcome }}"
+          exit 1
