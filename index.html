@@ -52,11 +52,31 @@
   </script>
 
     <script>
-    // レガシーブラウザ（fetch / Promise / CSS変数が使えない環境）は軽量版へ自動で振り分ける
+    // レガシーブラウザ（fetch / Promise / CSS変数 / CSSレイヤーが使えない環境）は軽量版へ自動で振り分ける
     (function () {
       if (/[?&]modern=1(&|$)/.test(location.search)) return;
       var legacy = !(window.fetch && window.Promise && window.URLSearchParams);
       if (!legacy && window.CSS && CSS.supports && !CSS.supports('--legacy-check', '1')) legacy = true;
+      if (!legacy) {
+        // style.css は全体が @layer で組まれているため、レイヤー非対応だと表示が崩れる。実要素で判定する
+        try {
+          var style = document.createElement('style');
+          style.textContent = '#__probe-a { margin-top: 17px; } @layer __probe { #__probe-b { margin-top: 17px; } }';
+          var a = document.createElement('div');
+          a.id = '__probe-a';
+          var b = document.createElement('div');
+          b.id = '__probe-b';
+          document.head.appendChild(style);
+          document.documentElement.appendChild(a);
+          document.documentElement.appendChild(b);
+          legacy = !(window.getComputedStyle(a).marginTop === '17px' && window.getComputedStyle(b).marginTop === '17px');
+          document.documentElement.removeChild(a);
+          document.documentElement.removeChild(b);
+          document.head.removeChild(style);
+        } catch (e) {
+          legacy = true;
+        }
+      }
       if (legacy) location.replace('./legacy.html');
     })();
   </script>
