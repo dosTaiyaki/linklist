@@ -16,6 +16,7 @@ import json
 import sys
 import urllib.request
 import xml.etree.ElementTree as ET
+from datetime import timedelta, timezone
 from pathlib import Path
 
 FEED_URL = "https://note.com/taiyakidos/rss"
@@ -29,6 +30,7 @@ USER_AGENT = (
 )
 
 MAX_POSTS = 3
+JST = timezone(timedelta(hours=9))
 
 
 def fetch_articles(feed_xml):
@@ -41,7 +43,7 @@ def fetch_articles(feed_xml):
         pub = (item.findtext("pubDate") or "").strip()
         if not title or not url or not pub:
             continue
-        date = email.utils.parsedate_to_datetime(pub)
+        date = email.utils.parsedate_to_datetime(pub).astimezone(JST)
         articles.append({
             "title": title,
             "url": url,
