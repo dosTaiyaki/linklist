@@ -83,6 +83,42 @@
 
   <link rel="stylesheet" href="./css/style.css" />
 
+  <script>
+    // 誕生日（12/10）だけ birthday.css を head で先読みする。
+    // script.js の applyBirthdayTheme は表示後（DOMContentLoaded）の適用になるため、
+    // ここで読み込んでおくことで一瞬通常テーマが見えるのを防ぐ（script.js 側は二重読み込み防止のみ担当）。
+    (function () {
+      try {
+        var month = 0;
+        var day = 0;
+        var override = /[?&]date=(\d{1,2})-(\d{1,2})(?:&|$)/.exec(location.search);
+        if (override) {
+          month = Number(override[1]);
+          day = Number(override[2]);
+        } else {
+          var parts = new Intl.DateTimeFormat("en-US", {
+            timeZone: "Asia/Tokyo",
+            month: "numeric",
+            day: "numeric"
+          }).formatToParts(new Date());
+          for (var i = 0; i < parts.length; i++) {
+            if (parts[i].type === "month") month = Number(parts[i].value);
+            if (parts[i].type === "day") day = Number(parts[i].value);
+          }
+        }
+        if (month === 12 && day === 10) {
+          var link = document.createElement("link");
+          link.id = "birthday-theme";
+          link.rel = "stylesheet";
+          link.href = "./css/birthday.css";
+          document.head.appendChild(link);
+        }
+      } catch (e) {
+        /* 判定できない環境では script.js 側の適用に任せる */
+      }
+    })();
+  </script>
+
   <script type="application/ld+json">
     {
       "@context": "https://schema.org",
