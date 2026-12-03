@@ -16,6 +16,7 @@ import base64
 import html
 import json
 import re
+import urllib.parse
 from datetime import date
 from pathlib import Path
 
@@ -136,11 +137,20 @@ def main():
         "youtube": card_icons.get("YouTube", ""),
         "misskey": misskey_icon,
     }
+    # script.js と同じ検証（https + サービスごとの許可ホスト）を通った最初の記事を使う
+    allowed_hosts = {
+        "note": {"note.com"},
+        "youtube": {"www.youtube.com", "youtube.com"},
+        "misskey": {"misskey.io"},
+    }
     latest = []
     for service in ("note", "youtube", "misskey"):
         feed = json.loads((ROOT / "data" / ("%s.json" % service)).read_text(encoding="utf-8"))
-        if feed.get("articles"):
-            latest.append((service, feed["articles"][0]))
+        for article in feed.get("articles") or []:
+            parsed = urllib.parse.urlparse(article.get("url", ""))
+            if parsed.scheme == "https" and parsed.hostname in allowed_hosts[service]:
+                latest.append((service, article))
+                break
     latest.sort(key=lambda pair: pair[1].get("date", ""), reverse=True)
     acts = []
     for service, article in latest:
