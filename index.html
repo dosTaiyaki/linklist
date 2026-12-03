@@ -51,6 +51,16 @@
     })();
   </script>
 
+    <script>
+    // レガシーブラウザ（fetch / Promise / CSS変数が使えない環境）は軽量版へ自動で振り分ける
+    (function () {
+      if (/[?&]modern=1(&|$)/.test(location.search)) return;
+      var legacy = !(window.fetch && window.Promise && window.URLSearchParams);
+      if (!legacy && window.CSS && CSS.supports && !CSS.supports('--legacy-check', '1')) legacy = true;
+      if (legacy) location.replace('./legacy.html');
+    })();
+  </script>
+
   <link rel="stylesheet" href="./css/style.css" />
 
   <script type="application/ld+json">
