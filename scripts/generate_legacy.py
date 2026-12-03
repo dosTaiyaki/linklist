@@ -17,10 +17,11 @@ import html
 import json
 import re
 import urllib.parse
-from datetime import date
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+JST = timezone(timedelta(hours=9))
 
 CSS = """
 body { margin:0; padding:0; background:#f0f4f8; color:#182430; font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Yu Gothic",Meiryo,"MS PGothic",sans-serif; }
@@ -224,7 +225,7 @@ def main():
         img_uris["avatar"],
         "\n  ".join(sections),
         "".join(acts),
-        date.today().year,
+        datetime.now(JST).year,
     )
 
     target = ROOT / "legacy.html"
