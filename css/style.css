@@ -711,3 +711,46 @@
     transform: translateX(3px);
   }
 }
+
+/* 動きを減らす設定（prefers-reduced-motion）への対応 */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Windowsの強制カラーモード（ハイコントラスト）への対応 */
+@media (forced-colors: active) {
+  .link-card,
+  .activity-item {
+    border: 1px solid ButtonText;
+  }
+}
+
+/* 印刷への対応 */
+@media print {
+  body {
+    background: #ffffff;
+  }
+
+  .site-header {
+    display: none;
+  }
+
+  .link-card,
+  .activity-item {
+    break-inside: avoid;
+    box-shadow: none;
+  }
+
+  .link-card::after {
+    content: "(" attr(href) ")";
+    font-size: 0.72rem;
+    color: #555555;
+  }
+}
