@@ -67,6 +67,8 @@ function applyBirthdayTheme() {
 const ACTIVITY_FEEDS = [
   {
     jsonPath: "./data/note.json",
+    fallbackUrl: "https://note.com/taiyakidos",
+    fallbackTitle: "note のページを見る",
     label: "note",
     allowedHosts: ["note.com"],
     accent: "var(--color-note)",
@@ -75,6 +77,8 @@ const ACTIVITY_FEEDS = [
   },
   {
     jsonPath: "./data/youtube.json",
+    fallbackUrl: "https://www.youtube.com/@Taiyakidos",
+    fallbackTitle: "YouTube のページを見る",
     label: "YouTube",
     allowedHosts: ["www.youtube.com", "youtube.com"],
     accent: "var(--color-youtube)",
@@ -83,6 +87,8 @@ const ACTIVITY_FEEDS = [
   },
   {
     jsonPath: "./data/misskey.json",
+    fallbackUrl: "https://misskey.io/@Taiyakidos",
+    fallbackTitle: "Misskey のページを見る",
     label: "Misskey",
     allowedHosts: ["misskey.io"],
     accent: "var(--color-misskey)",
@@ -124,7 +130,20 @@ async function loadActivity() {
     .map((r) => r.value[0])
     .filter(Boolean)
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-  if (!items.length) return;
+  if (!items.length) {
+    // 全フィードの取得に失敗した場合はセクションを消さず、
+    // 各サービスのページへのリンクを代わりに表示する
+    for (const feed of ACTIVITY_FEEDS) {
+      items.push({
+        title: feed.fallbackTitle,
+        url: feed.fallbackUrl,
+        date: "",
+        dateLabel: "",
+        feed,
+        fallback: true,
+      });
+    }
+  }
 
   for (const article of items) {
     const item = document.createElement("li");
@@ -150,7 +169,11 @@ async function loadActivity() {
     const date = document.createElement("time");
     date.dateTime = article.date;
     date.textContent = article.dateLabel;
-    meta.append(service, " ・ ", date);
+    if (article.fallback) {
+      meta.append(service);
+    } else {
+      meta.append(service, " ・ ", date);
+    }
     texts.append(title, meta);
 
     link.append(icon, texts);
@@ -158,6 +181,15 @@ async function loadActivity() {
     list.appendChild(item);
   }
   section.hidden = false;
+}
+
+/**
+ * Service Workerを登録し、オフラインでもページを開けるようにします（対応ブラウザのみ）。
+ */
+function registerServiceWorker() {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -202,6 +234,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   safeRun(applyBirthdayTheme);
   safeRun(applySeasonalAvatar);
+  safeRun(registerServiceWorker);
 
   const yearElem = document.getElementById("year");
   if (yearElem) {
