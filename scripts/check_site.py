@@ -33,7 +33,6 @@ def check(name, ok, detail=""):
 FEED_HOSTS = {
     "note.json": {"note.com"},
     "youtube.json": {"www.youtube.com", "youtube.com"},
-    "misskey.json": {"misskey.io"},
 }
 for path in sorted((ROOT / "data").glob("*.json")):
     label = "data/" + path.name
