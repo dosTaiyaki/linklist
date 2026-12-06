@@ -145,20 +145,18 @@ def main():
         groups[-1][1].append(card)
 
     # --- latest activity: first article of each feed, newest first ---
-    service_labels = {"note": "note", "youtube": "YouTube", "misskey": "Misskey.io"}
+    service_labels = {"note": "note", "youtube": "YouTube"}
     service_icons = {
         "note": card_icons.get("note", ""),
         "youtube": card_icons.get("YouTube", ""),
-        "misskey": misskey_icon,
     }
     # script.js と同じ検証（https + サービスごとの許可ホスト）を通った最初の記事を使う
     allowed_hosts = {
         "note": {"note.com"},
         "youtube": {"www.youtube.com", "youtube.com"},
-        "misskey": {"misskey.io"},
     }
     latest = []
-    for service in ("note", "youtube", "misskey"):
+    for service in ("note", "youtube"):
         feed = json.loads((ROOT / "data" / ("%s.json" % service)).read_text(encoding="utf-8"))
         for article in feed.get("articles") or []:
             parsed = urllib.parse.urlparse(article.get("url", ""))
