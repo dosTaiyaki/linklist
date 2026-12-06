@@ -61,7 +61,10 @@ def fetch_notes(feed_xml):
         text = excerpt(body)
         if not url or not pub or not text:
             continue
-        date = email.utils.parsedate_to_datetime(pub).astimezone(JST)
+        date = email.utils.parsedate_to_datetime(pub)
+        if date.tzinfo is None:
+            date = date.replace(tzinfo=timezone.utc)
+        date = date.astimezone(JST)
         notes.append({
             "title": text,
             "url": url,

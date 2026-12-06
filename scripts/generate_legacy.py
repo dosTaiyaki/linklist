@@ -104,10 +104,15 @@ def main():
             return sized_svg(svg_match.group(0))
         if "Threads" in span:
             return threads_icon
-        return misskey_icon
+        if "Misskey" in span:
+            return misskey_icon
+        raise ValueError("カードのアイコン種別を判定できません（index.html の構造が想定と違います）")
 
     # --- link cards, grouped by the <h2> items inside the nav list ---
-    nav = re.search(r'<nav class="links".*?</nav>', index, re.S).group(0)
+    nav_match = re.search(r'<nav class="links".*?</nav>', index, re.S)
+    if nav_match is None:
+        raise ValueError("リンク一覧の nav が見つかりません（index.html の構造が想定と違います）")
+    nav = nav_match.group(0)
     groups = []  # [(heading, [card_html, ...])]
     card_icons = {}  # label -> icon html (reused for the activity icons)
     for item in re.findall(r"<li>(.*?)</li>", nav, re.S):
