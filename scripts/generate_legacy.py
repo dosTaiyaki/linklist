@@ -81,13 +81,12 @@ def main():
         "threads_w": data_uri("assets/icons/Threads_w_120.png", "image/png"),
         "misskey": data_uri("assets/icons/misskey.png", "image/png"),
     }
+    misskey_icon = '<img src="%s" alt="" width="20" height="20">' % img_uris["misskey"]
     threads_icon = (
         '<picture><source srcset="%s" media="(prefers-color-scheme: dark)">'
         '<img src="%s" alt="" width="20" height="20"></picture>'
         % (img_uris["threads_w"], img_uris["threads_b"])
     )
-    misskey_icon = '<img src="%s" alt="" width="20" height="20">' % img_uris["misskey"]
-
     def icon_for(inner):
         span_match = re.search(
             r'<span class="link-card__icon">(.*?)</span><span class="link-card__(?:label|texts)">',
@@ -104,7 +103,9 @@ def main():
             return sized_svg(svg_match.group(0))
         if "Threads" in span:
             return threads_icon
-        return misskey_icon
+        if "misskey" in span.lower():
+            return misskey_icon
+        raise ValueError("カードの画像アイコンを識別できません（index.html の構造が想定と違います）")
 
     # --- link cards, grouped by the <h2> items inside the nav list ---
     nav = re.search(r'<nav class="links".*?</nav>', index, re.S).group(0)
@@ -145,20 +146,18 @@ def main():
         groups[-1][1].append(card)
 
     # --- latest activity: first article of each feed, newest first ---
-    service_labels = {"note": "note", "youtube": "YouTube", "misskey": "Misskey.io"}
+    service_labels = {"note": "note", "youtube": "YouTube"}
     service_icons = {
         "note": card_icons.get("note", ""),
         "youtube": card_icons.get("YouTube", ""),
-        "misskey": misskey_icon,
     }
     # script.js と同じ検証（https + サービスごとの許可ホスト）を通った最初の記事を使う
     allowed_hosts = {
         "note": {"note.com"},
         "youtube": {"www.youtube.com", "youtube.com"},
-        "misskey": {"misskey.io"},
     }
     latest = []
-    for service in ("note", "youtube", "misskey"):
+    for service in ("note", "youtube"):
         feed = json.loads((ROOT / "data" / ("%s.json" % service)).read_text(encoding="utf-8"))
         for article in feed.get("articles") or []:
             parsed = urllib.parse.urlparse(article.get("url", ""))

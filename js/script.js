@@ -86,16 +86,6 @@ const ACTIVITY_FEEDS = [
     icon:
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3.01 3.01 0 0 0-2.12-2.13C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.38.57A3.01 3.01 0 0 0 .5 6.2 31.5 31.5 0 0 0 0 12a31.5 31.5 0 0 0 .5 5.8 3.01 3.01 0 0 0 2.12 2.13C4.5 20.5 12 20.5 12 20.5s7.5 0 9.38-.57a3.01 3.01 0 0 0 2.12-2.13A31.5 31.5 0 0 0 24 12a31.5 31.5 0 0 0-.5-5.8zM9.75 15.52V8.48L15.82 12l-6.07 3.52z"/></svg>',
   },
-  {
-    jsonPath: "./data/misskey.json",
-    fallbackUrl: "https://misskey.io/@Taiyakidos",
-    fallbackTitle: "Misskey のページを見る",
-    label: "Misskey",
-    allowedHosts: ["misskey.io"],
-    accent: "var(--color-misskey)",
-    icon:
-      '<picture><source srcset="./assets/icons/misskey.webp" type="image/webp" /><img src="./assets/icons/misskey.png" alt="" width="20" height="20" loading="lazy" decoding="async" /></picture>',
-  },
 ];
 
 /**

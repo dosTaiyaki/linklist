@@ -531,6 +531,10 @@
    in flat form with identical values, so modern browsers are unaffected
    and older browsers keep the layout. */
 @layer components {
+  .link-card {
+    padding: 15px 18px;
+  }
+
   .site-header picture {
     display: block;
   }
@@ -701,6 +705,14 @@
     opacity: 1;
     transform: translateX(3px);
   }
+}
+
+/* 最新の活動も親要素と同じ幅基準で揃える */
+.activity,
+.activity__list,
+.activity-item {
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* 動きを減らす設定（prefers-reduced-motion）への対応 */

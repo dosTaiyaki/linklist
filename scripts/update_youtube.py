@@ -47,9 +47,10 @@ def fetch_videos(feed_xml):
         published = (entry.findtext("a:published", "", ATOM) or "").strip()
         if not title or not url or not published:
             continue
-        date = datetime.fromisoformat(
-            published.replace("Z", "+00:00")
-        ).astimezone(JST)
+        date = datetime.fromisoformat(published.replace("Z", "+00:00"))
+        if date.tzinfo is None:
+            date = date.replace(tzinfo=timezone.utc)
+        date = date.astimezone(JST)
         videos.append({
             "title": title,
             "url": url,

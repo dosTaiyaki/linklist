@@ -89,6 +89,7 @@
 
   /* --- Link card --- */
   .link-card {
+    padding: 15px 18px;
     backdrop-filter: blur(14px) saturate(1.5);
 
     &::before {
@@ -97,7 +98,7 @@
 
     &:hover,
     &:focus-visible {
-      transform: translateY(-5px) scale(1.025);
+      transform: translateY(-5px) scale(1.01);
       box-shadow:
         var(--shadow-hover),
         0 16px 44px -6px color-mix(in oklch, var(--accent, oklch(0.6 0 0)) 65%, transparent);
@@ -147,13 +148,17 @@
     border-bottom: 3px solid var(--brand-red);
   }
 
+  .link-card {
+    padding: 15px 18px;
+  }
+
   .link-card::before {
     opacity: 0.55;
   }
 
   .link-card:hover,
   .link-card:focus-visible {
-    transform: translateY(-5px) scale(1.025);
+    transform: translateY(-5px) scale(1.01);
     box-shadow:
       var(--shadow-hover),
       0 16px 44px -6px color-mix(in oklch, var(--accent, oklch(0.6 0 0)) 65%, transparent);
@@ -162,4 +167,9 @@
   .link-card .link-card__icon {
     background: color-mix(in oklch, var(--accent, var(--icon-plate)) 16%, var(--icon-plate));
   }
+}
+
+/* 通常版と完全に同じカード寸法を維持する */
+.link-card {
+  padding: 15px 18px !important;
 }

@@ -56,11 +56,12 @@ class Balance(HTMLParser):
         self.errors = []
 
     def handle_starttag(self, tag, attrs):
+        del attrs
         if tag not in VOID:
             self.stack.append(tag)
 
     def handle_startendtag(self, tag, attrs):
-        pass
+        del tag, attrs
 
     def handle_endtag(self, tag):
         if tag in VOID:

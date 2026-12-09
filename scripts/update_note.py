@@ -43,7 +43,10 @@ def fetch_articles(feed_xml):
         pub = (item.findtext("pubDate") or "").strip()
         if not title or not url or not pub:
             continue
-        date = email.utils.parsedate_to_datetime(pub).astimezone(JST)
+        date = email.utils.parsedate_to_datetime(pub)
+        if date.tzinfo is None:
+            date = date.replace(tzinfo=JST)
+        date = date.astimezone(JST)
         articles.append({
             "title": title,
             "url": url,
