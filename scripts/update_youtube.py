@@ -23,8 +23,9 @@ FEED_URL = (
     "?channel_id=UCHZR2MPBNdBUooh0jpvCIdw"
 )
 
-# misskey.io rejects the default Python-urllib user agent with HTTP 403,
-# so every feed request sends a regular browser user agent instead.
+# Some feed servers reject the default Python-urllib user agent
+# with HTTP 403, so every feed request sends a regular browser
+# user agent instead.
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "

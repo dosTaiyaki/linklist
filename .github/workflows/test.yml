@@ -27,6 +27,22 @@ jobs:
       - name: Check JavaScript syntax
         run: node --check js/script.js
 
+      - name: Check inline JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          import re, subprocess, sys
+          html = open("index.html", encoding="utf-8").read()
+          blocks = re.findall(r"<script>(.*?)</script>", html, re.S)
+          if not blocks:
+              print("no inline scripts found")
+              sys.exit(1)
+          for i, block in enumerate(blocks):
+              path = f"/tmp/inline-{i}.js"
+              open(path, "w", encoding="utf-8").write(block)
+              subprocess.run(["node", "--check", path], check=True)
+          print(f"{len(blocks)} inline scripts OK")
+          PY
+
       - name: Check Python syntax
         run: python3 -m compileall -q scripts
 

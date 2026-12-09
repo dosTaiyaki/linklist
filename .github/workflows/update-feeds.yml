@@ -2,7 +2,7 @@ name: Update feeds
 
 # Regenerates data/note.json / data/youtube.json from the RSS feeds
 # of Taiyakidos' note and YouTube accounts, and commits if
-# anything changed. index.html renders them as the latest-posts sections.
+# anything changed. js/script.js renders them as the "latest activity" timeline.
 #
 # Each feed is regenerated in its own step with continue-on-error, so one
 # service being down does not block the others. Successful updates are

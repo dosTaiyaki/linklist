@@ -21,8 +21,9 @@ from pathlib import Path
 
 FEED_URL = "https://note.com/taiyakidos/rss"
 
-# misskey.io rejects the default Python-urllib user agent with HTTP 403,
-# so every feed request sends a regular browser user agent instead.
+# Some feed servers reject the default Python-urllib user agent
+# with HTTP 403, so every feed request sends a regular browser
+# user agent instead.
 USER_AGENT = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
     "AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -45,7 +46,7 @@ def fetch_articles(feed_xml):
             continue
         date = email.utils.parsedate_to_datetime(pub)
         if date.tzinfo is None:
-            date = date.replace(tzinfo=JST)
+            date = date.replace(tzinfo=timezone.utc)
         date = date.astimezone(JST)
         articles.append({
             "title": title,

@@ -2,7 +2,8 @@
 """linklist の簡易テスト。GitHub Actions の test.yml から push のたびに実行される。
 
 チェック内容:
-  1. data/*.json が正しいJSONで、各記事に title / url / date があること
+  1. data/*.json が正しいJSONで、各記事に title / url / date があり、
+     url が https かつサービスごとの許可ホストであること
   2. index.html / legacy.html のタグの対応が取れていること
   3. index.html と js/script.js が参照するローカルファイルが実在すること
   4. css/*.css の波括弧の対応が取れていること
@@ -16,6 +17,7 @@ import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parent.parent
 FAILURES = []
@@ -28,6 +30,10 @@ def check(name, ok, detail=""):
 
 
 # 1. フィードJSON
+FEED_HOSTS = {
+    "note.json": {"note.com"},
+    "youtube.json": {"www.youtube.com", "youtube.com"},
+}
 for path in sorted((ROOT / "data").glob("*.json")):
     label = "data/" + path.name
     try:
@@ -37,7 +43,17 @@ for path in sorted((ROOT / "data").glob("*.json")):
             isinstance(a, dict) and all(k in a for k in ("title", "url", "date"))
             for a in articles
         )
-        check(label, valid, "(%d articles)" % len(articles) if valid else "missing keys")
+        detail = "(%d articles)" % len(articles) if valid else "missing keys"
+        hosts = FEED_HOSTS.get(path.name)
+        if valid and hosts is not None:
+            valid = all(
+                urlparse(a["url"]).scheme == "https"
+                and urlparse(a["url"]).hostname in hosts
+                for a in articles
+            )
+            if not valid:
+                detail = "url is not https or host is not allowed"
+        check(label, valid, detail)
     except Exception as e:
         check(label, False, str(e))
 
