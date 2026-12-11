@@ -14,6 +14,7 @@ import argparse
 import email.utils
 import json
 import sys
+import time
 import urllib.request
 import xml.etree.ElementTree as ET
 from datetime import timedelta, timezone
@@ -61,6 +62,27 @@ def fetch_articles(feed_xml):
     return articles
 
 
+
+def fetch_feed():
+    """Download the feed, retrying on transient network errors.
+
+    A single failed download used to fail the whole nightly run;
+    retry up to 3 times with a short backoff before giving up.
+    """
+    last_error = None
+    for attempt in range(3):
+        try:
+            request = urllib.request.Request(
+                FEED_URL, headers={"User-Agent": USER_AGENT}
+            )
+            with urllib.request.urlopen(request, timeout=30) as r:
+                return r.read()
+        except Exception as e:  # retried below, re-raised after 3 attempts
+            last_error = e
+            if attempt < 2:
+                time.sleep(5 * (attempt + 1))
+    raise last_error
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--output", default=None,
@@ -77,11 +99,7 @@ def main():
     if args.feed:
         feed_xml = Path(args.feed).read_bytes()
     else:
-        request = urllib.request.Request(
-            FEED_URL, headers={"User-Agent": USER_AGENT}
-        )
-        with urllib.request.urlopen(request, timeout=30) as r:
-            feed_xml = r.read()
+        feed_xml = fetch_feed()
 
     articles = fetch_articles(feed_xml)
     content = json.dumps(
